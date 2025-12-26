@@ -1,3 +1,5 @@
+# NyxOS with HRM
+
 # HRM: Hierarchical Reasoning Model
 
 > **Autonomous AI System with Self-Modifying Code and Vulkan Acceleration**
