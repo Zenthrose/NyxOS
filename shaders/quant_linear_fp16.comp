@@ -35,7 +35,7 @@ void main() {
     // Each thread processes one output element per batch
     for (uint batch_idx = 0; batch_idx < pc.batch_size; ++batch_idx) {
         for (uint out_idx = global_id; out_idx < pc.output_size; out_idx += total_threads) {
-            f16 sum = f16(0.0f);
+            float16_t sum = float16_t(0.0f);
 
             // Perform matrix multiplication in FP16
             uint input_vecs = pc.input_size / 4;  // Assuming input_size is multiple of 4
@@ -59,8 +59,8 @@ void main() {
                 for (uint i = 0; i < remaining; ++i) {
                     // Note: This simplified version assumes we can access individual elements
                     // In practice, we'd need to handle the packing more carefully
-                    f16 input_val = f16(input_data[base_idx + i].x);  // Simplified access
-                    f16 weight_val = f16(quantized_weights[weight_base_idx + i].x);  // Simplified access
+                    float16_t input_val = input_data[base_idx + i].x;  // Simplified access
+                    float16_t weight_val = quantized_weights[weight_base_idx + i].x;  // Simplified access
                     sum += input_val * weight_val;
                 }
             }

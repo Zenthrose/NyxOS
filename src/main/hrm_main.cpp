@@ -20,6 +20,8 @@
 #include "../utils/logger.hpp"
 #include "../utils/config_manager.hpp"
 #include "../main/hrm_cli.hpp"
+#ifndef NO_GUI
+#endif
 #include "../main/hrm_gui.hpp"
 #include "../training/character_language_trainer.hpp"
 

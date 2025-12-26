@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 #include <functional>
+#include <cstddef>
+#define byte unsigned char
 #ifdef _WIN32
 #include <windows.h>
 #include <conio.h>

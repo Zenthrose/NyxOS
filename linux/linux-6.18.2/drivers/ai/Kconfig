@@ -1,0 +1,5 @@
+menu "Artificial Intelligence"
+
+source "drivers/ai/nyx/Kconfig"
+
+endmenu

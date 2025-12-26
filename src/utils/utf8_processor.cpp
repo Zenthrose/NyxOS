@@ -135,8 +135,8 @@ int UTF8Processor::get_utf8_char_length(unsigned char first_byte) {
     return -1; // Invalid
 }
 
-bool UTF8Processor::is_utf8_continuation_byte(unsigned char byte) {
-    return (byte & 0xC0) == 0x80; // 10xxxxxx
+bool UTF8Processor::is_utf8_continuation_byte(unsigned char b) {
+    return (b & 0xC0) == 0x80; // 10xxxxxx
 }
 
 uint32_t UTF8Processor::decode_utf8_codepoint(const std::string& bytes, size_t& pos) {

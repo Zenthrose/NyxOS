@@ -271,7 +271,7 @@ float INT4TrainingEngine::compute_loss(const INT4Model& model, const TrainingBat
         float loss_val = -std::log(std::max(sigmoid_val, 1e-7f));
         total_loss += loss_val;
     }
-    return total_loss / std::max(1UL, batch.target_sequences.size());
+    return total_loss / std::max(size_t(1), batch.target_sequences.size());
 }
 
 float INT4TrainingEngine::compute_accuracy(const INT4Model& model, const TrainingBatch& batch) {

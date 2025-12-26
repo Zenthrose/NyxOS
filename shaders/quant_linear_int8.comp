@@ -1,7 +1,7 @@
 #version 450
+#extension GL_EXT_shader_8bit_storage : require
 // INT8 quantized linear layer compute shader
 // Performs: output = input @ dequantize(weights) + bias
-
 layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
 
 layout(binding = 0) readonly buffer InputBuffer {
@@ -51,7 +51,7 @@ void main() {
 
                 // Load and dequantize weight
                 uint weight_idx = out_idx * pc.input_size + in_idx;
-                int8_t int8_weight = quantized_weights[weight_idx];
+                int int8_weight = int(quantized_weights[weight_idx]);
 
                 // Dequantize to float
                 float dequantized_weight = (float(int8_weight) - weight_zero_points[out_idx]) * weight_scales[out_idx];

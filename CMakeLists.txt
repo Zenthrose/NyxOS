@@ -41,15 +41,9 @@ endif()
 # Set output directory for executables to build root
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release)
 
-# Vulkan support (optional)
-option(NO_VULKAN "Build without Vulkan support" OFF)
-if(NOT NO_VULKAN)
-    find_package(Vulkan REQUIRED)
-    include_directories(${Vulkan_INCLUDE_DIRS})
-else()
-    message(STATUS "Building without Vulkan support")
-    add_definitions(-DNO_VULKAN)
-endif()
+# Vulkan support (MANDATORY)
+find_package(Vulkan REQUIRED)
+include_directories(${Vulkan_INCLUDE_DIRS})
 
 # Standard library includes (fix for header resolution issues)
 include_directories(SYSTEM /usr/include/c++/13)
@@ -123,16 +117,15 @@ add_subdirectory(src)
 add_subdirectory(dataset)
 add_subdirectory(tests)
 
-if(NOT NO_VULKAN)
-    file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/shaders)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/shaders)
 
-    # Compile shaders to SPIR-V
-    find_program(GLSLC_COMPILER glslc)
-    if(NOT GLSLC_COMPILER)
-        message(FATAL_ERROR "glslc compiler not found! Please ensure Vulkan SDK is installed and glslc is in your PATH.")
-    endif()
+# Compile shaders to SPIR-V
+find_program(GLSLC_COMPILER glslc)
+if(NOT GLSLC_COMPILER)
+    message(FATAL_ERROR "glslc compiler not found! Please ensure Vulkan SDK is installed and glslc is in your PATH.")
+endif()
 
-    add_custom_command(
+add_custom_command(
         OUTPUT ${CMAKE_BINARY_DIR}/shaders/attention.spv
         COMMAND ${GLSLC_COMPILER} --target-env=vulkan1.3 -O -o ${CMAKE_BINARY_DIR}/shaders/attention.spv ${CMAKE_SOURCE_DIR}/shaders/attention.comp
         DEPENDS ${CMAKE_SOURCE_DIR}/shaders/attention.comp
@@ -244,6 +237,14 @@ add_custom_command(
     VERBATIM
 )
 
+add_custom_command(
+    OUTPUT ${CMAKE_BINARY_DIR}/shaders/quant_linear_fp32.spv
+    COMMAND ${GLSLC_COMPILER} --target-env=vulkan1.3 -O -o ${CMAKE_BINARY_DIR}/shaders/quant_linear_fp32.spv ${CMAKE_SOURCE_DIR}/shaders/linear.comp
+    DEPENDS ${CMAKE_SOURCE_DIR}/shaders/linear.comp
+    COMMENT "Compiling quant_linear_fp32.comp to SPIR-V"
+    VERBATIM
+)
+
     # Generate basic C++ headers for SPIR-V files (simplified)
     add_custom_command(
         OUTPUT ${CMAKE_BINARY_DIR}/shaders/attention.h
@@ -257,10 +258,9 @@ add_custom_command(
     # Add more shader headers as needed...
 
     add_custom_target(compile_shaders ALL
-        DEPENDS ${CMAKE_BINARY_DIR}/shaders/attention.spv ${CMAKE_BINARY_DIR}/shaders/swiglu.spv ${CMAKE_BINARY_DIR}/shaders/rms_norm.spv ${CMAKE_BINARY_DIR}/shaders/linear.spv ${CMAKE_BINARY_DIR}/shaders/embedding.spv ${CMAKE_BINARY_DIR}/shaders/linear_backward.spv ${CMAKE_BINARY_DIR}/shaders/adam_optimizer.spv ${CMAKE_BINARY_DIR}/shaders/cross_entropy_loss.spv ${CMAKE_BINARY_DIR}/shaders/gradient_accumulation.spv ${CMAKE_BINARY_DIR}/shaders/rope.spv
+        DEPENDS ${CMAKE_BINARY_DIR}/shaders/attention.spv ${CMAKE_BINARY_DIR}/shaders/swiglu.spv ${CMAKE_BINARY_DIR}/shaders/rms_norm.spv ${CMAKE_BINARY_DIR}/shaders/linear.spv ${CMAKE_BINARY_DIR}/shaders/embedding.spv ${CMAKE_BINARY_DIR}/shaders/linear_backward.spv ${CMAKE_BINARY_DIR}/shaders/adam_optimizer.spv ${CMAKE_BINARY_DIR}/shaders/cross_entropy_loss.spv ${CMAKE_BINARY_DIR}/shaders/gradient_accumulation.spv ${CMAKE_BINARY_DIR}/shaders/rope.spv ${CMAKE_BINARY_DIR}/shaders/quant_linear_int8.spv ${CMAKE_BINARY_DIR}/shaders/quant_linear_int4.spv ${CMAKE_BINARY_DIR}/shaders/quant_linear_fp16.spv ${CMAKE_BINARY_DIR}/shaders/quant_linear_bf16.spv ${CMAKE_BINARY_DIR}/shaders/quant_linear_fp32.spv
         ${CMAKE_BINARY_DIR}/shaders/attention.h
     )
-endif()
 
 # Copy assets to build directory
 file(GLOB ASSETS assets/*)

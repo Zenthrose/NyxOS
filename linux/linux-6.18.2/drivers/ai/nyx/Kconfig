@@ -1,0 +1,8 @@
+config NYX_HRM
+	tristate "Nyx Hierarchical Reasoning Module"
+	depends on DRM_AMDGPU
+	help
+	  Enable the Nyx HRM kernel module for dynamic AI reasoning.
+
+	  This module provides self-bootstrapping weights from entropy,
+	  byte-level ingestion, and VRAM management for NyxOS.

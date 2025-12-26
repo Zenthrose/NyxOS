@@ -1,7 +1,7 @@
 #version 450
+#extension GL_EXT_shader_8bit_storage : require
 // INT4 quantized linear layer compute shader
 // Performs: output = input @ dequantize(weights) + bias
-
 layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
 
 layout(binding = 0) readonly buffer InputBuffer {
@@ -52,14 +52,14 @@ void main() {
                 // Load and dequantize weight
                 // INT4 weights are packed: 2 values per byte, 4 bits each
                 uint weight_byte_idx = (out_idx * pc.input_size + in_idx) / 2;
-                uint8_t packed_weight = quantized_weights[weight_byte_idx];
+                uint packed_weight = uint(quantized_weights[weight_byte_idx]);
 
                 // Extract the appropriate 4-bit value
                 uint nibble_idx = (out_idx * pc.input_size + in_idx) % 2;
-                uint8_t int4_weight = (packed_weight >> (nibble_idx * 4)) & 0x0F;
+                uint int4_weight = (packed_weight >> (nibble_idx * 4)) & 0x0F;
 
                 // Convert to signed INT4 (-8 to 7) and dequantize to float
-                int8_t signed_int4 = int8_t(int4_weight) - 8;
+                int signed_int4 = int(int4_weight) - 8;
                 float dequantized_weight = (float(signed_int4) - weight_zero_points[out_idx]) * weight_scales[out_idx];
 
                 // Accumulate
